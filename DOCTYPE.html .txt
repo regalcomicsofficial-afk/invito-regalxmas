@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="it">	
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invito Ufficiale - Regal Xmas Edition</title>
+  <!-- Libreria gratuita per coriandoli e stelline -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, #2b1d16 0%, #120b08 100%);
+      font-family: 'Lora', serif;
+      overflow-x: hidden;
+    }
+
+    .hint {
+      color: #e6c88b;
+      font-family: 'Cinzel', serif;
+      margin-bottom: 25px;
+      font-size: 1.1rem;
+      letter-spacing: 1px;
+      text-align: center;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+
+    /* Contenitore Busta */
+    .envelope-wrapper {
+      position: relative;
+      width: 340px;
+      height: 230px;
+      background: #c8a97e;
+      border-radius: 6px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .envelope-wrapper:hover {
+      transform: scale(1.02);
+    }
+
+    /* Lembo superiore della busta */
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 170px solid transparent;
+      border-right: 170px solid transparent;
+      border-top: 130px solid #b59264;
+      transform-origin: top;
+      transition: transform 0.6s ease, z-index 0.6s;
+      z-index: 4;
+    }
+
+    /* Tasca frontale */
+    .pocket {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 170px solid #d4b88c;
+      border-right: 170px solid #cca978;
+      border-bottom: 120px solid #bfa074;
+      border-top: 110px solid transparent;
+      border-radius: 0 0 6px 6px;
+      z-index: 3;
+    }
+
+    /* Sigillo di ceralacca */
+    .seal {
+      position: absolute;
+      top: 95px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 54px;
+      height: 54px;
+      background: #8b1a1a;
+      border-radius: 50%;
+      border: 3px solid #630f0f;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f3d28f;
+      font-family: 'Cinzel', serif;
+      font-weight: bold;
+      font-size: 1.3rem;
+      z-index: 5;
+      transition: opacity 0.4s ease, transform 0.4s ease;
+    }
+
+    /* La lettera dentro */
+    .letter {
+      position: absolute;
+      top: 15px;
+      left: 15px;
+      width: 310px;
+      background: #fdf6e3;
+      background-image: linear-gradient(to bottom, rgba(210,180,140,0.2) 1px, transparent 1px);
+      background-size: 100% 28px;
+      padding: 25px 20px;
+      box-sizing: border-box;
+      border-radius: 4px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+      text-align: center;
+      color: #2c1e16;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(0);
+      transition: all 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      pointer-events: none;
+    }
+
+    .letter h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
+      color: #7a1818;
+      margin: 0 0 10px 0;
+      border-bottom: 1px solid #c8a97e;
+      padding-bottom: 8px;
+    }
+
+    .letter p {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      margin: 10px 0;
+    }
+
+    .details-box {
+      background: rgba(200, 169, 126, 0.25);
+      border: 1px dashed #8b6f47;
+      padding: 10px;
+      margin: 15px 0;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    /* Stato Aperto */
+    .envelope-wrapper.open .flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    .envelope-wrapper.open .seal {
+      opacity: 0;
+      transform: translateX(-50%) scale(0.5);
+    }
+
+    .envelope-wrapper.open .letter {
+      opacity: 1;
+      z-index: 6;
+      transform: translateY(-90px);
+      pointer-events: auto;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.7);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="hint" id="hintText">? Tocca il sigillo per aprire la tua lettera ?</div>
+
+  <div class="envelope-wrapper" id="envelope" onclick="openLetter()">
+    <div class="flap"></div>
+    <div class="seal">R</div>
+    <div class="pocket"></div>
+
+    <!-- CONTENUTO DELLA LETTERA: MODIFICA QUI I TESTI -->
+    <div class="letter">
+      <h1>Regal Xmas Edition</h1>
+      <p>Caro/a partecipante,</p>
+      <p>Siamo lieti di informarti che sei ufficialmente invitato/a all'edizione natalizia del <strong>Regal Comics</strong>.</p>
+      
+      <div class="details-box">
+        ?? DATA: [Inserisci Data]<br>
+        ?? LUOGO: [Inserisci Luogo]<br>
+        ? ORARIO: [Inserisci Orario]
+      </div>
+
+      <p>Prepara la tua bacchetta e il tuo miglior cosplay: la magia sta per cominciare!</p>
+      <p style="font-style: italic; font-size: 0.85rem; margin-top: 15px;">Con affetto,<br>Lo Staff del Regal ??</p>
+    </div>
+  </div>
+
+  <script>
+    let isOpened = false;
+
+    function openLetter() {
+      if (isOpened) return;
+      isOpened = true;
+
+      document.getElementById('envelope').classList.add('open');
+      document.getElementById('hintText').style.opacity = '0';
+
+      // Effetto stelline e coriandoli dorati ai lati
+      setTimeout(() => {
+        confetti({
+          particleCount: 60,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0, y: 0.6 },
+          colors: ['#ffd700', '#ffea75', '#d4af37', '#8b1a1a'],
+          shapes: ['star', 'circle']
+        });
+        confetti({
+          particleCount: 60,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1, y: 0.6 },
+          colors: ['#ffd700', '#ffea75', '#d4af37', '#8b1a1a'],
+          shapes: ['star', 'circle']
+        });
+      }, 350);
+    }
+  </script>
+
+</body>
+</html>
